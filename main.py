@@ -34,6 +34,10 @@ def _solve_maze(rows, nrows, ncols):
         if j >= 0:
             end = off + j
     grid[start] = 1  # mark visited
+    if end >= 0:
+        grid[end] = 2  # the exit: a neighbour probe finds it by value,
+        # so the hot loop needs one grid lookup per neighbour and no
+        # separate coordinate comparison against end
     frontier = [start]
     dist = 0
     while frontier:
@@ -41,27 +45,31 @@ def _solve_maze(rows, nrows, ncols):
         ap = nxt.append
         for p in frontier:
             q = p - 1
-            if not grid[q]:
-                if q == end:
-                    return dist + 1
+            v = grid[q]
+            if v == 2:
+                return dist + 1
+            if not v:
                 grid[q] = 1
                 ap(q)
             q = p + 1
-            if not grid[q]:
-                if q == end:
-                    return dist + 1
+            v = grid[q]
+            if v == 2:
+                return dist + 1
+            if not v:
                 grid[q] = 1
                 ap(q)
             q = p - w
-            if not grid[q]:
-                if q == end:
-                    return dist + 1
+            v = grid[q]
+            if v == 2:
+                return dist + 1
+            if not v:
                 grid[q] = 1
                 ap(q)
             q = p + w
-            if not grid[q]:
-                if q == end:
-                    return dist + 1
+            v = grid[q]
+            if v == 2:
+                return dist + 1
+            if not v:
                 grid[q] = 1
                 ap(q)
         frontier = nxt
